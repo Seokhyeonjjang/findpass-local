@@ -46,3 +46,8 @@ dialog label input,textarea{display:block;margin-top:6px;font-weight:400}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;background:#132f29;color:white;border-radius:15px;padding:12px 20px;pointer-events:none;z-index:4}
 #toast:empty{display:none}
 @media(max-width:359px){main{padding:10px 12px}h1{font-size:21px}h2{font-size:21px}.intro{padding:16px}dialog{padding:15px}#install{font-size:15px}}
+
+#lockButton{margin:0 0 12px}#locked .intro{padding-top:36px;margin-top:35px}
+#locked input,dialog input[type=password]{color:#14382f;font-size:20px;letter-spacing:2px;text-align:center;margin:6px 0}
+#locked input::placeholder,dialog input[type=password]::placeholder{letter-spacing:0;font-size:17px}
+.help{margin:18px 6px;color:#50645d;font-size:15px}
