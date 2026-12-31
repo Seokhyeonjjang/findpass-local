@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="theme-color" content="#104e42">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>비밀번호 찾기</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon192.png">
+<link rel="stylesheet" href="./style.css">
+<script src="./app.js" defer></script>
+</head>
+<body>
+<main>
+<header><h1><img src="./icon192.png" width="40" height="40" alt="">비밀번호 찾기</h1><button id="install" class="flat" hidden>앱 설치</button></header>
+<div id="warn" class="warning" hidden></div>
+<section id="empty" hidden>
+<div class="intro">
+<svg viewBox="0 0 300 110" aria-hidden="true"><path d="M35 90H268" stroke="#86baab" stroke-width="2"/><circle cx="199" cy="46" r="43" fill="#387666"/><rect x="94" y="14" width="83" height="82" rx="12" fill="#fcf5dd"/><path d="M109 14V96M82 36h20M82 55h20M82 74h20" stroke="#edbb65" stroke-width="5" stroke-linecap="round"/><path d="M124 33h34m-34 11h25" stroke="#458871" stroke-width="5" stroke-linecap="round"/><g transform="rotate(-35 189 62)" fill="none" stroke="#ffce79" stroke-width="12"><circle cx="224" cy="61" r="18"/><path d="M206 61h-60m9 0v17m18-17v12"/></g><path d="M61 24V40m-8-8h16m183 27v14m-7-7h14" stroke="#fff5ce" stroke-width="3" stroke-linecap="round"/></svg>
+<h2>내 수첩을 불러오세요</h2>
+<p>한 번 저장하면 다음부터는<br>이름만 입력해 바로 찾을 수 있어요.</p>
+<button class="gold full" data-act="import">수첩 파일 선택</button>
+</div>
+<button data-act="add" class="full outline">＋ 직접 입력하기</button>
+<button data-act="demo" class="full flat">예시로 먼저 사용해 보기</button>
+<details open><summary>처음 사용하는 방법</summary><p>① 크롬에서 이 앱을 설치하고 홈 화면에서 열어요.</p><p>② 파일 선택을 눌러 다운로드 폴더의 <b>Keybook.html</b>을 선택하세요.</p><p>③ 항목 수를 확인하고 이 기기에 저장하세요.</p></details>
+</section>
+<section id="book" hidden>
+<div class="search"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="이름 또는 초성 검색" aria-label="이름 또는 초성 검색"></div>
+<div id="sample" class="row warn" hidden>연습용 화면<button id="quit">연습 끝내기</button></div>
+<div class="row"><b id="count" aria-live="polite"></b><button id="add" data-act="add" class="pale">＋ 추가</button></div>
+<div id="list"></div>
+<button class="full outline" id="more" data-act="import">수첩 파일 불러오기</button>
+</section>
+<footer>이 기기에만 저장 · <span id="offline">오프라인 준비 중</span><p>앱 잠금이 없어 휴대폰을 연 사람은 누구나 볼 수 있어요. 사이트 데이터를 지우면 기록도 사라지니 원본을 안전하게 보관하세요.</p></footer>
+</main>
+<input type="file" id="file" hidden>
+<dialog id="sheet" aria-labelledby="title"><div class="row"><h2 id="title"></h2><button id="close" class="flat">닫기</button></div><div id="content"></div></dialog>
+<div id="toast" role="status"></div>
+<noscript>크롬의 자바스크립트 사용을 허용해 주세요.</noscript>
+</body></html>
