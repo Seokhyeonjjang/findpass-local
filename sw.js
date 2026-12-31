@@ -1,4 +1,4 @@
-const CACHE='findpass-local-static-v2';
+const CACHE='findpass-local-static-v3';
 const assets=['./','./index.html','./style.css','./app.js','./manifest.webmanifest','./icon192.png','./icon512.png'];
 const urls=new Set(assets.map(x=>new URL(x,self.registration.scope).href));
 self.addEventListener('install',e=>e.waitUntil((async()=>{

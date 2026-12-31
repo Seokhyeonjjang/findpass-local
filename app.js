@@ -118,7 +118,7 @@ function draw(){
  $('#lockInfo').textContent=item?.salt?'잠금 사용 중 · 1분 뒤 자동 잠금':'잠금을 설정하지 않으면 누구나 볼 수 있어요.';
  
  $('#book').hidden=!rows.length;$('#empty').hidden=!!rows.length;$('#sample').hidden=!demo;
- $('#more').hidden=$('#add').hidden=demo;
+ $('#pasteMore').hidden=$('#more').hidden=$('#add').hidden=demo;
  filter();window.scrollTo(0,0)
 }
 q.oninput=filter;q.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&list.length===1){e.preventDefault();show(list[0])}};
@@ -190,9 +190,71 @@ async function readImage(file){
  const ctx=can.getContext('2d');ctx.drawImage(bitmap,0,0);bitmap.close();
  return pixelPayload(ctx,w,h)
 }
+// Reassemble the encrypted envelope from numbered, checksummed lines.
+// Any 36 of the 42 lines suffice. Coordinates and symbols are mod 997.
+async function fromText(raw){
+ if(raw.length>24000)throw Error('too long');
+ const text=raw.replace(/[^0-9]/g,'');
+ const parts=new Map();
+ const hashLine=async s=>{
+  const hash=await crypto.subtle.digest('SHA-256',enc.encode(s));
+  return new DataView(hash).getUint32(0)%1000000;
+ };
+ let attempts=0;
+ for(let pos=0;pos+138<=text.length;pos++){
+  const id=Number(text.slice(pos,pos+3));
+  if(id<101||id>142||parts.has(id))continue;
+  if(++attempts>1200)break;
+  const prefix=text.slice(pos,pos+132);
+  if(await hashLine(prefix)!==Number(text.slice(pos+132,pos+138)))continue;
+  const symbols=prefix.slice(3).match(/.../g).map(Number);
+  if(symbols.some(v=>v>=997))continue;
+  parts.set(id,symbols);pos+=137;
+ }
+ if(parts.size<36)throw Error('incomplete');
+ const ids=Array.from(parts.keys()).slice(0,36);
+ function inverse(v){
+  for(let n=1;n<997;n++)if((v+997)*n%997===1)return n;
+  throw Error('invalid');
+ }
+ for(let x=101;x<=136;x++){
+  if(parts.has(x))continue;
+  const a=Array(43).fill(0);
+  for(const j of ids){
+   let w=1;
+   for(const k of ids)if(k!==j)w=w*(x+997-k)*inverse(j-k)%997;
+   const r=parts.get(j);
+   for(let i=0;i<43;i++)a[i]=(a[i]+w*r[i])%997;
+  }
+  parts.set(x,a);
+ }
+ let n=0n;
+ for(let x=136;x>=101;x--)for(let i=42;i>=0;i--)n=n*997n+BigInt(parts.get(x)[i]);
+ let hex=n.toString(16);
+ if(hex.length%2)hex='0'+hex;
+ const data=Uint8Array.from(hex.match(/../g)||[],a=>parseInt(a,16));
+ if(data.length<52||dec.decode(data.slice(0,4))!=='FPK1'||data.length!==6+data[4]*256+data[5])throw Error('invalid');
+ return {salt:data.slice(6,22),iv:data.slice(22,34),cipher:data.slice(34)};
+}
+function pasteBook(){
+ const text=make('textarea');text.rows=4;text.autocomplete='off';text.spellcheck=false;
+ text.setAttribute('aria-label','긴 수첩 코드');text.placeholder='여기를 길게 눌러 붙여넣기';
+ const tip=make('p','여러 줄의 긴 숫자를 한 번에 붙여넣으세요. 20자리 번호는 다음 화면에서 입력해요.');
+ const next=button('다음',async()=>{
+  if(next.disabled)return;
+  if(text.value.trim().length<=32){tip.textContent='먼저 긴 수첩 코드를 붙여넣어 주세요.';return}
+  next.disabled=true;
+  try{const payload=await fromText(text.value);if(next.isConnected){text.value='';openPicture(payload)}}
+  catch{tip.textContent='코드가 잘렸어요. 코드 상자의 복사 버튼으로 전체를 다시 복사하세요.'}
+  finally{next.disabled=false}
+ });
+ panel('수첩 코드 붙여넣기',tip,text,next);
+ text.focus();
+}
+document.querySelectorAll('[data-act=paste]').forEach(b=>b.onclick=pasteBook);
 function openPicture(payload){
  const number=pinInput('불러오기 번호 20자리');number.maxLength=32;
- const tip=make('p','수첩 이미지와 함께 받은 20자리 번호를 붙여넣으세요. 앱 잠금번호는 다음 단계에서 따로 정해요.');
+ const tip=make('p','이전에 받은 20자리 불러오기 번호를 입력하세요. 앱 잠금번호는 다음 단계에서 따로 정해요.');
  const confirm=button('수첩 열기',async()=>{
  const code=number.value.replace(/[-\s]/g,'');
  if(!/^\d{20}$/.test(code)){tip.textContent='숫자 20자리를 확인하세요.';return}
@@ -204,7 +266,7 @@ function openPicture(payload){
  const data=await new Response(stream).json();
  if(!Array.isArray(data)||!data.length||!data.every(r=>typeof r.name==='string'&&Array.isArray(r.fields)))throw Error();
  if(stamp===viewStamp&&confirm.isConnected){number.value='';confirmBook(data)}
- }catch{tip.textContent='번호나 이미지가 맞지 않아요. 번호를 확인하거나 원본 이미지를 선택하세요.'}
+ }catch{tip.textContent='수첩을 열지 못했어요. 20자리 번호와 수첩이 맞는지 확인하세요.'}
  finally{confirm.disabled=false;confirm.textContent='수첩 열기'}
  });
  panel('수첩 불러오기',tip,number,confirm)
